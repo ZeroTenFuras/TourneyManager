@@ -1,0 +1,117 @@
+package ui
+
+import formats.League
+import formats.SingleElimination
+import formats.TournamentFormat
+import rating.EloCalculator
+import users.Player
+import users.Referee
+
+class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee: Referee)
+{
+    private fun createPlayers(): List<Player> = listOf(
+        Player(1, "KyRZy", 1140),
+        Player(2, "Aikki", 1111),
+        Player(3, "Seweryn", 1059),
+        Player(4, "Zibson", 1056),
+        Player(5, "Medial", 1011),
+        Player(6, "Jeakerek", 1009),
+        Player(7, "zachariasz", 997),
+        Player(8, "ananieana", 994)
+    )
+
+    private fun readIntInRange(prompt: String, range: IntRange): Int
+    {
+        while (true)
+        {
+            print(prompt)
+            val value = readln().trim().toIntOrNull()
+            if (value != null && value in range)
+            {
+                return value
+            }
+            println("Invalid input. Please enter a value within range ${range.first}..${range.last}")
+        }
+    }
+    private fun readInt(prompt: String, min: Int = 0): Int
+    {
+        while (true)
+        {
+            print(prompt)
+            val value = readln().trim().toIntOrNull()
+            if (value != null && value >= min)
+            {
+                return value
+            }
+            println("Invalid input. Please enter a value greater than or equal to $min")
+        }
+    }
+    private fun readNonBlank(prompt: String, default: String? = null): String
+    {
+        while (true)
+        {
+            print(prompt)
+            val input = readln().trim()
+            if (input.isNotEmpty())
+            {
+                return input
+            }
+            else if (default != null)
+            {
+                return default
+            }
+            println("Invalid input. Please enter a non-blank value")
+        }
+    }
+    private fun selectFormat(): TournamentFormat
+    {
+        println()
+        println("1. Single Elimination")
+        println("2. League")
+        return when (readIntInRange("Select Format: ", 1..2))
+        {
+            1 -> SingleElimination()
+            else -> League()
+        }
+    }
+    private fun readCustomPlayers(format: TournamentFormat): List<Player>
+    {
+        TODO("Do ukończenia")
+    }
+    private fun readPlayerCount(format: TournamentFormat): Int
+    {
+        while (true)
+        {
+            val count = readInt("Enter number of players: ", min = 2)
+            val isValid = if (format is SingleElimination)
+            {
+                count in setOf(2, 4, 8, 16)
+            }
+            else
+            {
+                count % 2 == 0
+            }
+            if (isValid) return count
+
+            val rule = if (format is SingleElimination) "2, 4, 8 or 16" else "an even number (>= 2)"
+            println("Invalid player count for this format. Enter $rule.")
+        }
+    }
+    fun run()
+    {
+        while(true)
+        {
+            println()
+            println("=== TourneyManager ===")
+            println("1. New tournament (default players)")
+            println("2. New tournament (custom players)")
+            println("0. Exit")
+            val choice = readIntInRange("Enter your choice: ", 0..2)
+            when(choice) {
+                0 -> return
+                1 -> println("Picked default list of players")
+                2 -> println("Picked custom list of players")
+            }
+        }
+    }
+}

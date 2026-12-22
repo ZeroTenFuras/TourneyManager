@@ -1,0 +1,56 @@
+package tournament
+
+import formats.TournamentFormat
+import users.Player
+
+class Tournament private constructor(val name: String, val maxPlayers: Int, private val format: TournamentFormat)
+{
+    private val rounds: MutableList<List<Match>> = mutableListOf()
+
+    fun start (players: List<Player>)
+    {
+        require(players.size == maxPlayers) { "The number of players must be equal to the maximum number of players"} // zrobić żeby można było mniej niż maksymalna też
+        require(rounds.isEmpty()) { "Tournament already started" }
+        rounds.add(format.generateBracket(players))
+    }
+    fun showMatches()
+    {
+        rounds.forEachIndexed { index, round ->
+            println("--- Round ${index+1} ---")
+            for (match in round)
+            {
+                println("${match.player1.name} vs ${match.player2.name} || ${match.player1Score} : ${match.player2Score}")
+            }
+        }
+    }
+    fun getMatches(): List<Match>
+    {
+        return rounds.flatten()
+    }
+    fun advanceToNextRound(): Boolean
+    {
+        require(rounds.isNotEmpty()) { "Tournament hasn't started yet"}
+        val nextRound = format.generateNextRound(rounds.last())
+        return if (nextRound.isNotEmpty())
+        {
+            rounds.add(nextRound)
+            true
+        }
+        else
+        {
+            false
+        }
+    }
+    fun getCurrentRound(): List<Match> = rounds.lastOrNull()?.toList() ?: emptyList()
+
+    companion object
+    {
+        fun createTournament(name: String, maxPlayers: Int, format: TournamentFormat): Tournament
+        {
+            require(maxPlayers > 0 && maxPlayers % 2 == 0) { "Number of players must be even and positive"}
+            require(name.isNotBlank()) { "The name of the tournament cannot be empty"}
+
+            return Tournament(name, maxPlayers, format)
+        }
+    }
+}
