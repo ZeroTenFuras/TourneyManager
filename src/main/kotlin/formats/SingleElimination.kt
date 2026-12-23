@@ -22,7 +22,7 @@ class SingleElimination : TournamentFormat
     override val formatName: String = "Single Elimination"
     override fun generateBracket(players: List<Player>): List<Match>
     {
-        println("Format: ${formatName}, Liczba graczy: ${players.size}")
+        println("Format: ${formatName}, Number of players: ${players.size}")
 
         val sortedPlayers = players.sortedByDescending { it.elo }
 

@@ -6,6 +6,7 @@ import formats.TournamentFormat
 import rating.EloCalculator
 import users.Player
 import users.Referee
+import tournament.Tournament
 
 class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee: Referee)
 {
@@ -76,7 +77,17 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
     }
     private fun readCustomPlayers(format: TournamentFormat): List<Player>
     {
-        TODO("Do ukończenia")
+        val count = readPlayerCount(format)
+        val players = mutableListOf<Player>()
+
+        for (id in 1..count)
+        {
+            println("\n--- Player $id / $count ---")
+            val name = readNonBlank("Name: ")
+            val elo = readInt("ELO: ", min = 0)
+            players.add(Player(id, name, elo))
+        }
+        return players
     }
     private fun readPlayerCount(format: TournamentFormat): Int
     {
@@ -86,6 +97,7 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
             val isValid = if (format is SingleElimination)
             {
                 count in setOf(2, 4, 8, 16)
+
             }
             else
             {
@@ -95,6 +107,24 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
 
             val rule = if (format is SingleElimination) "2, 4, 8 or 16" else "an even number (>= 2)"
             println("Invalid player count for this format. Enter $rule.")
+        }
+    }
+    private fun startNewTournament(useDefaultPlayers: Boolean)
+    {
+        val format = selectFormat()
+        val defaultName = if (format is SingleElimination) "Winter Cup" else "Winter League"
+        val name = readNonBlank("Tournament name [$defaultName]: ", defaultName)
+        val players = if (useDefaultPlayers) createPlayers() else readCustomPlayers(format)
+
+        try
+        {
+            val tournament = Tournament.createTournament(name, players.size, format)
+            tournament.start(players)
+            tournament.showMatches()
+        }
+        catch (e: IllegalArgumentException)
+        {
+            println("Error: ${e.message}")
         }
     }
     fun run()
@@ -107,10 +137,11 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
             println("2. New tournament (custom players)")
             println("0. Exit")
             val choice = readIntInRange("Enter your choice: ", 0..2)
-            when(choice) {
+            when(choice)
+            {
                 0 -> return
-                1 -> println("Picked default list of players")
-                2 -> println("Picked custom list of players")
+                1 -> startNewTournament(true)
+                2 -> startNewTournament(false)
             }
         }
     }
