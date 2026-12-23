@@ -30,11 +30,11 @@ class SingleElimination : TournamentFormat
     }
     override fun generateNextRound(previousRound: List<Match>): List<Match>
     {
-        require(previousRound.isNotEmpty())
-        require(previousRound.all { it.isFinished })
+        require(previousRound.isNotEmpty()) {"Previous round cannot be empty."}
+        require(previousRound.all { it.isFinished }) {"All matches in the round must be finished before advancing."}
 
         val winners = previousRound.mapNotNull {it.winner}
-        require(winners.size == previousRound.size)
+        require(winners.size == previousRound.size) {"Draws are not allowed in Single Elimination format."}
         return if (winners.size == 1)
         {
             emptyList()

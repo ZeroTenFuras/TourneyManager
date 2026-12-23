@@ -22,8 +22,8 @@ class Match (val player1: Player, val player2: Player)
 
     fun recordResult(referee: Referee, score1: Int, score2: Int)
     {
-        require(!isFinished) { "Wynik tego meczu zostal juz zapisany" }
-        require(score1 >= 0 && score2 >= 0) { "Jeden z wynikow meczu jest ujemny"}
+        require(!isFinished) { "The result of this match was already registered"}
+        require(score1 >= 0 && score2 >= 0) { "One of the match scores is negative"}
         this.player1Score = score1
         this.player2Score = score2
         isFinished = true

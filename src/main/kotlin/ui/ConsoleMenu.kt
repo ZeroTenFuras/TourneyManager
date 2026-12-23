@@ -109,6 +109,46 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
             println("Invalid player count for this format. Enter $rule.")
         }
     }
+    private fun showRanking(players: List<Player>)
+    {
+        val sorted = players.sortedByDescending { it.elo }
+        sorted.forEachIndexed {index, player -> println("${index+1}. ${player.name} - ${player.elo} ELO")}
+    }
+    private fun manageTournament(tournament: Tournament, players: List<Player>)
+    {
+        while (true)
+        {
+            println()
+            println("1. Show matches")
+            println("2. Record match result")
+            println("3. Show ELO ranking")
+            println("4. Advance to next round")
+            println("0. Back to main menu")
+            val choice = readIntInRange("Enter your choice: ", 0..4)
+            when(choice)
+            {
+                0 -> return
+                1 -> tournament.showMatches()
+                2 -> recordMatchResult(tournament)
+                3 -> showRanking(players)
+                4 -> try {
+                    if (tournament.advanceToNextRound())
+                    {
+                        println("Next round generated!")
+                        tournament.showMatches()
+                    }
+                    else
+                    {
+                        println("No more rounds. Tournament finished!")
+                    }
+                }
+                catch (e: IllegalArgumentException)
+                {
+                    println("Error: ${e.message}")
+                }
+            }
+        }
+    }
     private fun startNewTournament(useDefaultPlayers: Boolean)
     {
         val format = selectFormat()
@@ -121,6 +161,37 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
             val tournament = Tournament.createTournament(name, players.size, format)
             tournament.start(players)
             tournament.showMatches()
+            manageTournament(tournament, players)
+        }
+        catch (e: IllegalArgumentException)
+        {
+            println("Error: ${e.message}")
+        }
+    }
+    private fun recordMatchResult(tournament: Tournament)
+    {
+        val pendingMatches = tournament.getCurrentRound().filter { !it.isFinished }
+        if (pendingMatches.isEmpty())
+        {
+            println("All matches in the current round are finished.")
+            return
+        }
+
+        pendingMatches.forEachIndexed { index, match -> println("${index+1}. ${match.player1.name} vs ${match.player2.name}") }
+        println("0. Cancel")
+        val choice = readIntInRange("Select match: ", 0..pendingMatches.size)
+        val match = when(choice)
+        {
+            0 -> return
+            else -> pendingMatches[choice-1]
+        }
+        val scorePlayer1 = readInt("Enter score for ${match.player1.name}: ")
+        val scorePlayer2 = readInt("Enter score for ${match.player2.name}: ")
+        try {
+            match.recordResult(referee, scorePlayer1, scorePlayer2)
+            eloCalculator.updateRatings(match)
+            println("Winner: ${match.winner?.name ?: "Draw"}")
+            println("${match.player1.name}: ${match.player1.elo} ELO | ${match.player2.name}: ${match.player2.elo} ELO")
         }
         catch (e: IllegalArgumentException)
         {
