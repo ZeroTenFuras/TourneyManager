@@ -2,6 +2,7 @@ package tournament
 
 import formats.TournamentFormat
 import users.Player
+import users.Referee
 
 class Tournament private constructor(val name: String, val maxPlayers: Int, private val format: TournamentFormat)
 {
@@ -41,6 +42,13 @@ class Tournament private constructor(val name: String, val maxPlayers: Int, priv
             false
         }
     }
+    fun recordMatchResult(match: Match, referee: Referee, score1: Int, score2:Int)
+    {
+        require(rounds.isNotEmpty()) { "Tournament hasn't started yet"}
+        require(match in rounds.last()) { "Match does not belong to the current round"}
+        match.recordResult(referee, score1, score2, allowDraws = format.allowDraws)
+    }
+
     fun getCurrentRound(): List<Match> = rounds.lastOrNull()?.toList() ?: emptyList()
 
     companion object

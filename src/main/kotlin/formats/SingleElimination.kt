@@ -20,6 +20,7 @@ class SingleElimination : TournamentFormat
     }
 
     override val formatName: String = "Single Elimination"
+    override val allowDraws: Boolean = false
     override fun generateBracket(players: List<Player>): List<Match>
     {
         println("Format: ${formatName}, Number of players: ${players.size}")

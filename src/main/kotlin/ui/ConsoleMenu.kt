@@ -188,7 +188,7 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
         val scorePlayer1 = readInt("Enter score for ${match.player1.name}: ")
         val scorePlayer2 = readInt("Enter score for ${match.player2.name}: ")
         try {
-            match.recordResult(referee, scorePlayer1, scorePlayer2)
+            tournament.recordMatchResult(match, referee, scorePlayer1, scorePlayer2)
             eloCalculator.updateRatings(match)
             println("Winner: ${match.winner?.name ?: "Draw"}")
             println("${match.player1.name}: ${match.player1.elo} ELO | ${match.player2.name}: ${match.player2.elo} ELO")

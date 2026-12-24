@@ -6,6 +6,7 @@ import tournament.Match
 class League : TournamentFormat
 {
     override val formatName: String = "League"
+    override val allowDraws: Boolean = true
     override fun generateBracket(players: List<Player>): List<Match>
     {
         println("Format: ${formatName}, Liczba graczy: ${players.size}")
