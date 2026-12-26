@@ -1,5 +1,5 @@
 # TourneyManager
-Konsolowa aplikacja do zarządzania turniejami napisana w języku Kotlin obsługujący różne formaty rozgrywek.
+Konsolowa aplikacja do zarządzania turniejami napisana w języku Kotlin obsługująca różne formaty rozgrywek.
 
 ## Funkcjonalności
 - **Dwa formaty turniejowe**
@@ -17,24 +17,27 @@ Konsolowa aplikacja do zarządzania turniejami napisana w języku Kotlin obsług
   - Kolejność przy równej liczbie punktów: **Punkty -> Różnica Punktów -> Zdobyte Punkty -> ELO -> Nazwa(A-Z)**
   - Dynamicznie dopasowuje szerokość kolumn `Player` i `Score`, żeby ramka tabeli była równa także przy długich nickach i wysokich wynikach.
 - **Czytelny interfejs konsolowy**
-  - Odróżnia mecze nierozgrane (`- : -`) od zakończonych remisów bezbramkowych (`0 : 0`)
+  - Odróżnia mecze nierozegrane (`- : -`) od zakończonych remisów bezbramkowych (`0 : 0`)
   - Kontekstowe menu turnieju: w `Single Elimination` opcja `4` odpowiada za przejście do kolejnej rundy, a w `League` za wyświetlenie tabeli (ponieważ w lidze jest tylko jedna runda)
   - Po finale pucharu wypisuje zwycięzcę wraz z jego końcowym rankingiem ELO.
 ## Architektura i decyzje projektowe
+
 - **Polimorficzne reguły formatów (`TournamentFormat`):**
   - Właściwość `allowDraws` jest zadeklarowana jako abstrakcyjna w interfejsie, dzięki czemu każdy format (`SingleElimination`, `League`) jawnie określa swoje zasady bez sprawdzania typów wewnątrz `Tournament`.
 - **Enkapsulacja stanu domenowego:**
   - `Tournament` ma prywatny konstruktor i metodę fabrykującą `createTournament(...)`; działa jako punkt wejścia (`recordMatchResult(...)`) pilnujący zasad rundy i formatu, podczas gdy `Match` chroni własną spójność przez właściwości z `private set`.
 - **Oddzielenie obliczeń od wyświetlania:**
-  - `LeagueStanding` to niemutowalna `data class` z wyliczanymi właściwościami `points` i `scoreDiff`. Metoda `League.calculateStandings(...)` zwraca czystą, posortowną listę bez operacji wejścia/wyjścia, a za formatowanie tabeli odpowiada `ConsoleMenu`. 
+  - `LeagueStanding` to niemutowalna `data class` z wyliczanymi właściwościami `points` i `scoreDiff`. Metoda `League.calculateStandings(...)` zwraca czystą, posortowaną listę bez operacji wejścia/wyjścia, a za formatowanie tabeli odpowiada `ConsoleMenu`. 
 ## Technologie
+
 - **Kotlin** `2.3.10`
 - **JDK** `21`
 - **IntelliJ IDEA**
 ## Uruchomienie projektu
+
 1. Sklonuj repozytorium:
    ```bash
-   git clone [https://github.com/](https://github.com/)ZeroTenFuras/TourneyManager.git
+   git clone https://github.com/ZeroTenFuras/TourneyManager.git
    ```
 2. Otwórz katalog `TourneyManager` w **IntelliJ IDEA**.
 3. Upewnij się, że jako SDK projektu ustawione jest **JDK 21** (oraz skonfigurowany jest Kotlin `2.3.10` / `kotlin-stdlib`).
