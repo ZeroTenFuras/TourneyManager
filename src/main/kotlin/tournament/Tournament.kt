@@ -4,7 +4,7 @@ import formats.TournamentFormat
 import users.Player
 import users.Referee
 
-class Tournament private constructor(val name: String, val maxPlayers: Int, private val format: TournamentFormat)
+class Tournament private constructor(val name: String, val maxPlayers: Int, val format: TournamentFormat)
 {
     private val rounds: MutableList<List<Match>> = mutableListOf()
 

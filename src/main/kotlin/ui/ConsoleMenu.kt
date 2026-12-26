@@ -7,18 +7,17 @@ import rating.EloCalculator
 import users.Player
 import users.Referee
 import tournament.Tournament
-
 class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee: Referee)
 {
     private fun createPlayers(): List<Player> = listOf(
-        Player(1, "KyRZy", 1140),
-        Player(2, "Aikki", 1111),
-        Player(3, "Seweryn", 1059),
-        Player(4, "Zibson", 1056),
-        Player(5, "Medial", 1011),
-        Player(6, "Jeakerek", 1009),
-        Player(7, "zachariasz", 997),
-        Player(8, "ananieana", 994)
+        Player(1, "Thomas", 1140),
+        Player(2, "Andrew", 1111),
+        Player(3, "Morgan", 1059),
+        Player(4, "Logan", 1056),
+        Player(5, "Kristina", 1011),
+        Player(6, "Gabriela", 1009),
+        Player(7, "Jessie", 997),
+        Player(8, "Molly", 994)
     )
 
     private fun readIntInRange(prompt: String, range: IntRange): Int
@@ -109,6 +108,25 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
             println("Invalid player count for this format. Enter $rule.")
         }
     }
+    private fun showLeagueStandings(league: League, players: List<Player>, tournament: Tournament)
+    {
+        val standings = league.calculateStandings(players, tournament.getMatches())
+        println()
+        println("Pos | Player          |  P |  W |  D |  L | Score | Diff | Pts")
+        println("----+-----------------+----+----+----+----+-------+------+----")
+        standings.forEachIndexed {index, s ->
+            val pos = (index + 1).toString().padStart(3)
+            val name = s.player.name.padEnd(15)
+            val played = s.played.toString().padStart(2)
+            val wins = s.wins.toString().padStart(2)
+            val draws = s.draws.toString().padStart(2)
+            val losses = s.losses.toString().padStart(2)
+            val score = "${s.scored}:${s.conceded}".padStart(5)
+            val diff = s.scoreDiff.toString().padStart(4)
+            val pts = s.points.toString().padStart(3)
+            println("$pos | $name | $played | $wins | $draws | $losses | $score | $diff | $pts")
+        }
+    }
     private fun showRanking(players: List<Player>)
     {
         val sorted = players.sortedByDescending { it.elo }
@@ -118,13 +136,19 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
     {
         while (true)
         {
+            val format = tournament.format
+            val maxChoice = if (format is League) 5 else 4
             println()
             println("1. Show matches")
             println("2. Record match result")
             println("3. Show ELO ranking")
             println("4. Advance to next round")
+            if (format is League)
+            {
+                println("5. Show league standings")
+            }
             println("0. Back to main menu")
-            val choice = readIntInRange("Enter your choice: ", 0..4)
+            val choice = readIntInRange("Enter your choice: ", 0..maxChoice)
             when(choice)
             {
                 0 -> return
@@ -146,6 +170,7 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
                 {
                     println("Error: ${e.message}")
                 }
+                5 -> if (format is League) showLeagueStandings(format, players, tournament)
             }
         }
     }
