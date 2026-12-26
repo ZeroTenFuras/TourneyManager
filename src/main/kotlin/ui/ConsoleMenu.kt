@@ -134,43 +134,39 @@ class ConsoleMenu(private val eloCalculator: EloCalculator, private val referee:
     }
     private fun manageTournament(tournament: Tournament, players: List<Player>)
     {
-        while (true)
-        {
+        while (true) {
             val format = tournament.format
-            val maxChoice = if (format is League) 5 else 4
             println()
             println("1. Show matches")
             println("2. Record match result")
             println("3. Show ELO ranking")
-            println("4. Advance to next round")
-            if (format is League)
-            {
-                println("5. Show league standings")
-            }
+            println(if (format is League) "4. Show league standings" else "4. Advance to next round")
             println("0. Back to main menu")
-            val choice = readIntInRange("Enter your choice: ", 0..maxChoice)
-            when(choice)
-            {
+            val choice = readIntInRange("Enter your choice: ", 0..4)
+            when (choice) {
                 0 -> return
                 1 -> tournament.showMatches()
                 2 -> recordMatchResult(tournament)
                 3 -> showRanking(players)
-                4 -> try {
-                    if (tournament.advanceToNextRound())
-                    {
-                        println("Next round generated!")
-                        tournament.showMatches()
-                    }
-                    else
-                    {
-                        println("No more rounds. Tournament finished!")
+                4 -> if (format is League) {
+                    showLeagueStandings(format, players, tournament)
+                } else {
+                    try {
+                        if (tournament.advanceToNextRound()) {
+                            println("Next round generated!")
+                            tournament.showMatches()
+                        } else {
+                            val champion = tournament.getCurrentRound().singleOrNull()?.winner
+                            if (champion != null) {
+                                println("Tournament finished! Champion: ${champion.name} (${champion.elo} ELO)")
+                            } else {
+                                println("No more rounds. Tournament finished.")
+                            }
+                        }
+                    } catch (e: IllegalArgumentException) {
+                        println("Error: ${e.message}")
                     }
                 }
-                catch (e: IllegalArgumentException)
-                {
-                    println("Error: ${e.message}")
-                }
-                5 -> if (format is League) showLeagueStandings(format, players, tournament)
             }
         }
     }

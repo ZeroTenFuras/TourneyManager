@@ -20,7 +20,8 @@ class Tournament private constructor(val name: String, val maxPlayers: Int, val 
             println("--- Round ${index+1} ---")
             for (match in round)
             {
-                println("${match.player1.name} vs ${match.player2.name} || ${match.player1Score} : ${match.player2Score}")
+                val score = if (match.isFinished) "${match.player1Score} : ${match.player2Score}" else "- : -"
+                println("${match.player1.name} vs ${match.player2.name} || $score")
             }
         }
     }
